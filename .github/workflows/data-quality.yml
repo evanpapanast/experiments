@@ -107,3 +107,24 @@ jobs:
       - name: Publish report to the run summary
         if: always()
         run: cat ../data_quality/dq_report.md >> "$GITHUB_STEP_SUMMARY"
+
+  political-news-volatility:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: political-news-volatility/scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy
+      - name: Rebuild report data from the committed results
+        run: python 06_build_report_data.py
+      - name: Fail if report data differs from what the script produces
+        run: git diff --exit-code -- ../dashboard/data.js
+      - name: Run data quality checks
+        run: python 07_data_quality.py
+      - name: Publish report to the run summary
+        if: always()
+        run: cat ../data_quality/dq_report.md >> "$GITHUB_STEP_SUMMARY"
