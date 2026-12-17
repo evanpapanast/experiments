@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Political news and ETF volatility | Evangelos Papanastasis</title>
+<meta name="description" content="Do statements by the US, EU, Chinese and Russian leadership move global ETFs? Ten years of GDELT news events, tested with GJR-GARCH-X, HAR-X and local projections.">
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface-1: #fcfcfb; --border: rgba(11,11,11,0.10);
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7;
+    --series-1: #2a78d6; --series-2: #eb6834; --muted-mark: #c9c8c0;
+    --up-1: #fbe0d4; --up-2: #f4b49a; --up-3: #eb6834; --dn-1: #d7e6f8; --dn-2: #9ec5f4; --dn-3: #2a78d6; --mid: #eeeeea;
+    --good: #1baf7a; --warn: #d4a106;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface-1: #1a1a19; --border: rgba(255,255,255,0.10);
+      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+      --grid: #2c2c2a; --axis: #383835;
+      --series-1: #3987e5; --series-2: #d95926; --muted-mark: #4a4a46;
+      --up-1: #3a2218; --up-2: #7a3a1d; --up-3: #d95926; --dn-1: #14263d; --dn-2: #184f95; --dn-3: #3987e5; --mid: #232322;
+      --good: #199e70; --warn: #c99a0a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page);
+              color: var(--text-primary); min-height: 100vh; line-height: 1.45; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+  header h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--text-secondary); font-size: 15px; }
+  .meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .meta a { color: inherit; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  nav button { font: inherit; font-size: 14px; background: none; border: 0; padding: 10px 12px; cursor: pointer;
+               color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--series-1); font-weight: 600; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+  section[hidden] { display: none; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile .k { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .tile .v { font-size: 28px; font-weight: 650; margin: 4px 0 2px; }
+  .tile .s { font-size: 13px; color: var(--text-secondary); }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .card .sub { font-size: 13.5px; color: var(--text-secondary); margin: 0 0 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+  ol.actions, ul.plain { margin: 6px 0 0; padding-left: 20px; }
+  ol.actions li, ul.plain li { margin-bottom: 8px; font-size: 14.5px; }
+  .controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 13.5px; color: var(--text-secondary); }
+  select { font: inherit; font-size: 13.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg text { fill: var(--text-secondary); font-size: 12px; }
+  svg .val { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  #heat th:first-child { width: 150px; }
+  #heat td.heat, #heat th:not(:first-child) { width: 21%; }
+  th { color: var(--text-muted); font-weight: 600; font-size: 12.5px; }
+  td.heat { font-variant-numeric: tabular-nums; border-radius: 4px; border: 2px solid var(--surface-1); }
+  td.sig { font-weight: 700; }
+  .rank td { text-align: left; }
+  .pill { display: inline-block; white-space: nowrap; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); }
+  .pill.s3 { border-color: var(--series-2); } .pill.s2 { border-color: var(--warn); }
+  .note { font-size: 12.5px; color: var(--text-muted); margin-top: 8px; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+         padding: 7px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; max-width: 260px; }
+  details summary { cursor: pointer; font-size: 13.5px; color: var(--text-secondary); margin-top: 8px; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .seg button { font: inherit; font-size: 13px; border:0; background:none; padding:5px 10px; cursor:pointer; color: var(--text-secondary); }
+  .seg button[aria-pressed="true"] { background: var(--series-1); color:#fff; }
+  #verdict td { white-space: nowrap; }
+  .pill.ok { border-color: var(--good); } .pill.mx { border-color: var(--warn); }
+  .safe { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--good); background: var(--page); font-size: 14.5px; }
+  details.card summary { font-size: 15px; color: var(--text-primary); }
+  footer { margin-top: 24px; font-size: 13px; color: var(--text-muted); }
+  footer a { color: inherit; }
+  code { font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <h1>Do political headlines move your ETF?</h1>
+    <p>US, EU, Chinese and Russian leadership news vs. daily moves of global, US, European and Chinese equity ETFs, Dec 2016 – Dec 2026.</p>
+    <div class="meta">Two volatility models (GJR-GARCH-X, HAR-X) + local projections over 0–20 days · GDELT news events (BigQuery) · daily ETF prices · <a href="https://github.com/evanpapanast/experiments/tree/main/political-news-volatility">code, analysis plan and data checks</a></div>
+  </header>
+
+  <div class="tiles" id="tiles" style="margin-top:22px"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Conclusion</h2>
+      <ul class="plain">
+        <li><b>Investors hardly change direction after the news.</b> On news days the global ETF's move differs by only about 0.1–0.2 percentage points from a normal day. Markets did keep rising for 1–3 weeks after the EU's most positive news days, but only in 2022–2026, not in 2017–2021, so that isn't reliable.</li>
+        <li><b>The effect lasts about one day.</b> Volatility is higher on the news day itself. No leadership's news keeps markets jumpier over the following 1–20 days.</li>
+        <li><b>Negative news from China is the clearest case.</b> Both models agree that European stocks swing more: +12% to +22%. The global ETF swings +9% to +13% (borderline). A typical ±0.72% day becomes about ±0.81%.</li>
+        <li><b>Negative EU news: possible, not confirmed.</b> The second model, with a cleaner volatility measure, finds +8% to +11% on the day (also without the COVID crash). The first model doesn't.</li>
+        <li><b>Positive news, Russia and the US:</b> no confirmed effect in either model.</li>
+        <li><b>News can't predict the swings.</b> In 16 forecast tests (2 models; 1 day, 1 week, 1 month ahead), adding news never improved the forecast.</li>
+      </ul>
+      <div class="safe">
+        <b>Safe note.</b> Political headlines can make markets a little jumpier for a day, but the effect fades quickly and doesn't change the long-term direction.
+        For a long-term investor in a broad global ETF, the sensible reaction to political news is usually no reaction:
+        stay diversified and stick to the plan.
+      </div>
+      <p class="note">Research on public data, not investment advice.</p>
+    </div>
+    <div class="card">
+      <h2>How much bigger are moves on news days?</h2>
+      <p class="sub">Extra volatility on each leadership's 5% most negative and most positive news days, beyond what recent market volatility already predicted. ● = statistically clear (p &lt; 0.05).</p>
+      <div class="controls">
+        <label>ETF <select id="etf"></select></label>
+        <span class="seg" id="model"><button aria-pressed="true" data-m="1">Model 1: GARCH</button><button aria-pressed="false" data-m="2">Model 2: HAR, range</button></span>
+      </div>
+      <div class="legend"><span><i style="background:var(--series-2)"></i>Negative news days</span><span><i style="background:var(--series-1)"></i>Positive news days</span></div>
+      <div id="chart"></div>
+      <p class="note" id="modelnote"></p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Does the effect last?</h2>
+      <p class="sub">Change in volatility 0 to 20 trading days after a news day (local projections, Model 2 measure). The shaded band is the 95% range: when it includes 0, there is no clear effect.</p>
+      <div class="controls">
+        <label>ETF <select id="lpEtf"></select></label>
+        <label>News <select id="lpNews"></select></label>
+      </div>
+      <div id="lp"></div>
+    </div>
+    <div class="card">
+      <h2>Do the two models agree?</h2>
+      <p class="sub">Rule fixed before running Model 2: an effect is <b>confirmed</b> only if both models find it clearly for the same ETF.</p>
+      <table id="verdict"></table>
+      <p class="note">Figures: extra volatility on the 5% most negative news days, global ETF / European ETF. ● = statistically clear.</p>
+    </div>
+  </div>
+
+  <details class="card">
+    <summary><b>Method, data and limits</b></summary>
+    <ul class="plain" style="margin-top:10px">
+      <li><b>News:</b> GDELT 2.0 events (public BigQuery dataset) where the US, Chinese or Russian government, or EU institutions, is the acting party. Daily tone and cooperation/conflict score, compared with each actor's previous 250 days. News days = each leadership's 5% most negative and 5% most positive days. Only role codes are used, never names of people (GDPR).</li>
+      <li><b>Prices:</b> daily open, high, low and close of VT (global, stand-in for VWCE), SPY (US), VGK (Europe) and MCHI (China) from Nasdaq.com. Used locally, not republished.</li>
+      <li><b>Model 1:</b> event study plus GJR-GARCH(1,1)-X (Student-t), with volatility measured by the size of the daily close-to-close move.</li>
+      <li><b>Model 2:</b> HAR-X (volatility from yesterday, last week and last month, plus news) at 1 day, 1 week and 1 month ahead, with a cleaner volatility measure: overnight gap plus the day's high–low range. Local projections trace the effect over 0–20 days.</li>
+      <li><b>Analysis plan:</b> the Model 2 rules were written down before running it (<a href="https://github.com/evanpapanast/experiments/blob/main/political-news-volatility/ANALYSIS_PLAN.md">ANALYSIS_PLAN.md</a>). Two extra checks were added afterwards and are labelled as such: Model 2 without the COVID crash, and the EU positive-news drift by period.</li>
+      <li><b>Forecast tests:</b> fit on 2017–2022, forecast 2023–2026 with and without news.</li>
+      <li><b>Limits:</b> GDELT measures news coverage automatically and is noisy; daily data can't time a statement within the day; VWCE's EUR/USD effect isn't covered; with many tests a few "clear" results can appear by chance, which is why only results confirmed by both models count.</li>
+      <li><b>Data quality:</b> automated checks (privacy, licensing, integrity, and that every number in this text matches the results) run on every change in GitHub Actions.</li>
+    </ul>
+  </details>
+
+  <footer><a href="../">← All experiments</a> · <a href="https://evanpapanast.github.io/portfolio/">Evangelos Papanastasis</a> · BI &amp; FP&amp;A analyst, Vienna · Data: The GDELT Project; Nasdaq.com. Independent analysis.</footer>
+</div>
+</div>
+<div id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script>
+const D = window.REPORT_DATA, A = D.actors, ORDER = ["US","EU","CN","RU"], ETF_ORDER = ["VT","SPY","VGK","MCHI"];
+const tip = document.getElementById("tip");
+const showTip = (e, h) => { tip.innerHTML = h; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+const hideTip = () => tip.style.display = "none";
+const fmt = (v, d=0) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a={}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const M1 = (a, t, n) => { const h = D.heat.find(h => h.actor===a && h.etf===t && h.news===n+" tone" && h.sample==="all days"); return {v: h.adjusted, p: h.p, raw: h.raw}; };
+const M2 = (a, t, n) => { const h = D.har.find(h => h.actor===a && h.etf===t && h.news===n && h.h===1); return {v: h.vol, p: h.p}; };
+const sig = x => x.p < 0.05 ? " ●" : "";
+
+// tiles
+const tests = D.oos.concat(D.har_oos), better = tests.filter(o => o.change_pct > 0).length;
+const vgk1 = M1("CN","VGK","negative"), vgk2 = M2("CN","VGK","negative"), vt1 = M1("CN","VT","negative"), vt2 = M2("CN","VT","negative");
+const lastV = D.lp_sustained.filter(x => x.outcome === "volatility").length;
+const rng = (a, b) => `${fmt(Math.min(a,b))} to ${fmt(Math.max(a,b))}%`;
+document.getElementById("tiles").innerHTML = [
+  ["How long the effect lasts", lastV ? "> 1 day" : "≈ 1 day", "no news keeps volatility higher over the next 1–20 days"],
+  ["Confirmed by both models", rng(vgk1.v, vgk2.v), "bigger swings in European stocks on China's worst news days"],
+  ["Global ETF on those days", rng(vt1.v, vt2.v), "borderline: clear in neither model on its own"],
+  ["Forecast tests improved by news", `${better} of ${tests.length}`, "2 models; 1 day, 1 week and 1 month ahead"],
+].map(([k,v,s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+
+// chart 1
+let model = "1";
+const sel = document.getElementById("etf"), lpEtf = document.getElementById("lpEtf"), lpNews = document.getElementById("lpNews");
+[sel, lpEtf].forEach(s => s.innerHTML = ETF_ORDER.map(t => `<option value="${t}">${t} · ${D.etfs[t]}</option>`).join(""));
+lpNews.innerHTML = ORDER.flatMap(a => ["negative","positive"].map(n => `<option value="${a}|${n}" ${a==="CN"&&n==="negative"?"selected":""}>${A[a]}, ${n}</option>`)).join("");
+document.querySelectorAll("#model button").forEach(b => b.addEventListener("click", () => {
+  model = b.dataset.m; document.querySelectorAll("#model button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }));
+function draw() {
+  const host = document.getElementById("chart"); host.innerHTML = "";
+  const t = sel.value, F = model === "1" ? M1 : M2;
+  const rows = ORDER.map(a => ({label: A[a], neg: F(a,t,"negative"), pos: F(a,t,"positive")}));
+  const series = [["neg","Negative news days","var(--series-2)"], ["pos","Positive news days","var(--series-1)"]];
+  const W = host.clientWidth || 480, rowH = 70, Ht = rows.length*rowH + 30, L = 112, R = 58;
+  const vals = rows.flatMap(r => [r.neg.v, r.pos.v]).concat([0, -10, 20]);
+  const step = 10, lo = Math.floor(Math.min(...vals)/step)*step, hi = Math.ceil(Math.max(...vals)/step)*step;
+  const x = v => L + (v - lo) / (hi - lo) * (W - L - R);
+  const svg = el("svg", {width: W, height: Ht, role: "img", "aria-label": "Extra volatility on news days"}, host);
+  for (let v = lo; v <= hi; v += step) { el("line",{x1:x(v),x2:x(v),y1:4,y2:Ht-22,stroke:"var(--grid)"},svg);
+    el("text",{x:x(v),y:Ht-6,"text-anchor":"middle"},svg).textContent = fmt(v)+"%"; }
+  el("line",{x1:x(0),x2:x(0),y1:4,y2:Ht-22,stroke:"var(--axis)","stroke-width":1.5},svg);
+  rows.forEach((r,i) => { const y0 = 8 + i*rowH;
+    el("text",{x:0,y:y0+30,"font-weight":600,fill:"var(--text-primary)"},svg).textContent = r.label;
+    series.forEach(([k,name,c],j) => { const h = r[k], v = h.v, y = y0 + j*26, a = x(Math.min(0,v)), b = x(Math.max(0,v));
+      el("rect",{x:a,y,width:Math.max(2,b-a),height:20,rx:4,fill:c},svg);
+      el("text",{x: v>=0?b+6:a-6, y:y+14, "text-anchor": v>=0?"start":"end", class:"val"},svg).textContent = fmt(v)+"%"+sig(h);
+      const hit = el("rect",{x:L,y:y-2,width:W-L,height:24,fill:"transparent"},svg);
+      hit.addEventListener("mousemove", e => showTip(e, `<b>${r.label}</b> · ${name}<br>extra volatility: ${fmt(v,1)}%` + (h.raw!=null ? `<br>vs. an average day (raw): ${fmt(h.raw,1)}%` : "") + `<br>p = ${h.p.toFixed(3)}`));
+      hit.addEventListener("mouseleave", hideTip); }); });
+  document.getElementById("modelnote").textContent = model === "1"
+    ? "Model 1 measures volatility by the size of the close-to-close move and compares news days with what GARCH expected. Hover a bar to see the raw comparison with an average day."
+    : "Model 2 uses a cleaner volatility measure (overnight gap + the day's high–low range) and controls for the past day, week and month of volatility.";
+}
+
+// chart 2: local projection path
+function drawLP() {
+  const host = document.getElementById("lp"); host.innerHTML = "";
+  const [a, n] = lpNews.value.split("|"), t = lpEtf.value;
+  const pts = D.lp_vol.filter(p => p.etf===t && p.actor===a && p.news===n).sort((p,q) => p.h-q.h);
+  const W = host.clientWidth || 480, Ht = 250, L = 44, R = 14, T = 10, B = 34;
+  const vals = pts.flatMap(p => [p.lo, p.hi]).concat([0]);
+  const step = 10, lo = Math.floor(Math.min(...vals)/step)*step, hi = Math.ceil(Math.max(...vals)/step)*step;
+  const x = h => L + h/20*(W-L-R), y = v => T + (hi - v)/(hi - lo)*(Ht-T-B);
+  const svg = el("svg", {width: W, height: Ht, role: "img", "aria-label": "Volatility effect over 0 to 20 days"}, host);
+  for (let v = lo; v <= hi; v += step) { el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--grid)"},svg);
+    el("text",{x:L-6,y:y(v)+4,"text-anchor":"end"},svg).textContent = fmt(v)+"%"; }
+  [0,5,10,15,20].forEach(h => el("text",{x:x(h),y:Ht-14,"text-anchor": h===0 ? "start" : h===20 ? "end" : "middle"},svg).textContent = h === 0 ? "news day" : `+${h} days`);
+  el("line",{x1:L,x2:W-R,y1:y(0),y2:y(0),stroke:"var(--axis)","stroke-width":1.5},svg);
+  const c = n === "negative" ? "var(--series-2)" : "var(--series-1)";
+  el("path",{d: "M" + pts.map(p => `${x(p.h)},${y(p.hi)}`).join("L") + "L" + pts.slice().reverse().map(p => `${x(p.h)},${y(p.lo)}`).join("L") + "Z", fill:c, opacity:0.15},svg);
+  el("path",{d: "M" + pts.map(p => `${x(p.h)},${y(p.v)}`).join("L"), fill:"none", stroke:c, "stroke-width":2},svg);
+  pts.forEach(p => { if (p.p < 0.05) el("circle",{cx:x(p.h),cy:y(p.v),r:4,fill:c,stroke:"var(--surface-1)","stroke-width":2},svg); });
+  const cross = el("line",{y1:T,y2:Ht-B,stroke:"var(--axis)",opacity:0},svg);
+  const hit = el("rect",{x:L,y:T,width:W-L-R,height:Ht-T-B,fill:"transparent"},svg);
+  hit.addEventListener("mousemove", e => { const r = svg.getBoundingClientRect(), h = Math.max(0, Math.min(20, Math.round((e.clientX - r.left - L)/(W-L-R)*20)));
+    const p = pts[h]; cross.setAttribute("x1", x(h)); cross.setAttribute("x2", x(h)); cross.setAttribute("opacity", 1);
+    showTip(e, `<b>${h === 0 ? "News day" : "+" + h + " days"}</b><br>${A[a]}, ${n} news · ${t}<br>volatility ${fmt(p.v,1)}% (95% range ${fmt(p.lo,0)} to ${fmt(p.hi,0)}%)<br>p = ${p.p.toFixed(3)}`); });
+  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("opacity", 0); });
+}
+
+// verdict table
+const V = (a, n) => D.verdicts.find(v => v.actor===a && v.news===n);
+const pill = v => v.verdict === "confirmed" ? `<span class="pill ok">Confirmed (${v.confirmed_etfs.join(", ")})</span>`
+  : v.verdict === "mixed" ? `<span class="pill mx">Mixed</span>` : `<span class="pill">None</span>`;
+document.getElementById("verdict").innerHTML = "<tr><th>Leadership</th><th>Model 1</th><th>Model 2</th><th>Negative news</th><th>Positive news</th></tr>" +
+  ORDER.map(a => { const f = (F) => ["VT","VGK"].map(t => { const r = F(a,t,"negative"); return fmt(r.v)+"%"+sig(r); }).join(" / ");
+    return `<tr><td><b>${A[a]}</b></td><td>${f(M1)}</td><td>${f(M2)}</td><td>${pill(V(a,"negative"))}</td><td>${pill(V(a,"positive"))}</td></tr>`; }).join("");
+
+[sel].forEach(s => s.addEventListener("change", draw)); [lpEtf, lpNews].forEach(s => s.addEventListener("change", drawLP));
+addEventListener("resize", () => { draw(); drawLP(); }); draw(); drawLP();
+</script>
+</body>
+</html>

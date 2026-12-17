@@ -1,0 +1,58 @@
+[
+  {
+    "ticker": "VT",
+    "rows": 2512,
+    "first": "2016-12-19",
+    "last": "2026-12-16",
+    "duplicate_dates": 0,
+    "non_positive_prices": 0,
+    "high_below_low": 0,
+    "gaps_over_4_days": 0,
+    "moves_over_10pct": 2,
+    "stale_3day_runs": 0,
+    "pass": true,
+    "zero_or_negative_range_days": 0
+  },
+  {
+    "ticker": "SPY",
+    "rows": 2512,
+    "first": "2016-12-19",
+    "last": "2026-12-16",
+    "duplicate_dates": 0,
+    "non_positive_prices": 0,
+    "high_below_low": 0,
+    "gaps_over_4_days": 0,
+    "moves_over_10pct": 2,
+    "stale_3day_runs": 0,
+    "pass": true,
+    "zero_or_negative_range_days": 1
+  },
+  {
+    "ticker": "VGK",
+    "rows": 2512,
+    "first": "2016-12-19",
+    "last": "2026-12-16",
+    "duplicate_dates": 0,
+    "non_positive_prices": 0,
+    "high_below_low": 0,
+    "gaps_over_4_days": 0,
+    "moves_over_10pct": 2,
+    "stale_3day_runs": 0,
+    "pass": true,
+    "zero_or_negative_range_days": 0
+  },
+  {
+    "ticker": "MCHI",
+    "rows": 2512,
+    "first": "2016-12-19",
+    "last": "2026-12-16",
+    "duplicate_dates": 0,
+    "non_positive_prices": 0,
+    "high_below_low": 0,
+    "gaps_over_4_days": 0,
+    "moves_over_10pct": 4,
+    "stale_3day_runs": 0,
+    "pass": true,
+    "zero_or_negative_range_days": 0
+  }
+]
