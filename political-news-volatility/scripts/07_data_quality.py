@@ -26,9 +26,11 @@ APPROVED = {
     "har_x_out_of_sample.csv": {"ticker", "h", "test_days", "mse_no_news", "mse_with_news", "improvement_pct", "dm_stat", "p"},
     "local_projections.csv": {"ticker", "outcome", "h", "actor", "news", "effect", "ci_low", "ci_high", "p"},
     "stage2_diagnostics.csv": {"check", "ticker", "actor", "news", "sample", "value", "p"},
+    "gdelt_daily_econ_policy.csv": {"date", "actor", "econ_conflict_mentions", "econ_coop_mentions", "all_mentions"},
+    "validation.csv": {"test", "item", "actor", "etf", "date", "value", "value2", "value3", "note"},
 }
 PRICE_COLS = re.compile(r"^(close|open|high|low|adj_?close|close/last|price|volume)$", re.I)
-NAME_COLS = re.compile(r"(name|person|speaker|author|title|url|source)", re.I)
+NAME_COLS = re.compile(r"(name|person|speaker|author|title|url|source)", re.I)  # validation.csv "item" holds event descriptions without names (checked in Q17)
 
 def main():
     res = []
@@ -42,7 +44,7 @@ def main():
     check("Q01", "Privacy", "FAIL", "Data files contain only approved columns", len(unknown), "; ".join(unknown[:5]))
     names = [f"{n}: {c}" for n, df in files.items() for c in df.columns if NAME_COLS.search(c)]
     check("Q02", "Privacy", "FAIL", "No column that could hold names of people or organisations", len(names), "; ".join(names))
-    actors = set().union(*[set(df["actor"].unique()) for df in files.values() if "actor" in df]) - {"ALL"}
+    actors = set().union(*[set(df["actor"].dropna().unique()) for df in files.values() if "actor" in df]) - {"ALL"}
     check("Q03", "Privacy", "FAIL", "Actors are only the four role codes US/EU/CN/RU", len(actors - ACTORS), str(actors - ACTORS))
     prices = [f"{n}: {c}" for n, df in files.items() for c in df.columns if PRICE_COLS.search(c)]
     check("Q04", "Licensing", "FAIL", "No price columns are published (Nasdaq.com data stays local)", len(prices), "; ".join(prices))
@@ -67,7 +69,8 @@ def main():
     badp = sum(int((~files[n][c].dropna().between(0, 1)).sum()) for n, c in pcols)
     check("Q12", "Consistency", "FAIL", "All p-values are between 0 and 1", badp)
     expect = {"event_study.csv": 32, "robustness.csv": 96, "garch_x_coefficients.csv": 32, "garch_x_actor_tests.csv": 20, "garch_x_out_of_sample.csv": 4,
-              "har_x_effects.csv": 96, "har_x_out_of_sample.csv": 12, "local_projections.csv": 1344, "stage2_diagnostics.csv": 72}
+              "har_x_effects.csv": 96, "har_x_out_of_sample.csv": 12, "local_projections.csv": 1344, "stage2_diagnostics.csv": 72,
+              "gdelt_daily_econ_policy.csv": 17224, "validation.csv": 105}
     wrong = [f"{n}: {len(files[n])} rows (expected {k})" for n, k in expect.items() if len(files[n]) != k]
     check("Q13", "Completeness", "FAIL", "Every actor x ETF x test combination is present", len(wrong), "; ".join(wrong))
     lr = files["garch_x_actor_tests.csv"]
@@ -79,6 +82,7 @@ def main():
     # ---- report text matches the data ----
     rb = files["robustness.csv"].set_index(["ticker", "actor", "news", "sample"])
     html = (ROOT / "dashboard/index.html").read_text()
+    va = files["validation.csv"]
     es = files["event_study.csv"]; har = files["har_x_effects.csv"].set_index(["ticker", "h", "actor", "news"])
     lp = files["local_projections.csv"]; dg = files["stage2_diagnostics.csv"]
     vt_dir = es[es.ticker == "VT"].move_day0_pct.abs().max()
@@ -105,10 +109,19 @@ def main():
              and (drift.xs("2022-2026", level="sample") > 0).all()),
         ("adding news never improved the forecast", (files["garch_x_out_of_sample.csv"].improvement_pct < 0).all()
              and (files["har_x_out_of_sample.csv"].improvement_pct < 0).all() and len(files["har_x_out_of_sample.csv"]) + 4 == 16),
+        ("The April 2025 tariffs scored a normal day (43rd percentile)", int(va.loc[(va.test == "signal check") & va.item.str.startswith("US reciprocal"), "value"].iloc[0]) == 43),
+        ("those were among the global ETF's most volatile days", int(va.loc[(va.test == "signal check") & va.item.str.startswith("US reciprocal"), "value3"].iloc[0]) >= 95),
+        ("<b>Not measurable:</b> the US", (va[(va.test == "econ activity HAR-X h=1") & (va.actor == "US")].value2 >= .05).all()),
     ]
     bad = [c for c, ok in claims if not ok or c not in html]
     check("Q16", "Report", "FAIL", "Numbers written in the report text match the result files", len(bad), "; ".join(bad))
 
+    allowed = {"US", "steel", "and", "aluminium", "tariffs", "announced", "tariff", "increase", "on", "China", "(announced", "Sunday)",
+               "new", "travel", "ban", "from", "Europe", "evening", "before)", "reciprocal", "2", "Apr", "after", "the", "close)", "90-day",
+               "pause", "lets", "yuan", "fall", "below", "7", "per", "dollar", "stimulus", "package", "EU", "recovery", "fund", "agreed",
+               "Russia", "invades", "Ukraine"}
+    words = {w for t in va[va.test.str.contains("signal check")].item for w in t.split()} - allowed
+    check("Q17", "Privacy", "FAIL", "Event descriptions use only reviewed words (no names of people or organisations)", len(words), " ".join(sorted(words)))
     df = pd.DataFrame(res)
     lines = ["# Data quality report: political news vs. ETF volatility", "",
              f"**{(df.status == 'PASS').sum()} of {len(df)} checks pass**, {(df.status == 'FAIL').sum()} fail, {(df.status == 'WARN').sum()} warnings.", "",

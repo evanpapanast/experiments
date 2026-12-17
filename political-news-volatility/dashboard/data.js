@@ -9824,5 +9824,379 @@ window.REPORT_DATA = {
    "confirmed_etfs": [],
    "mixed_etfs": []
   }
+ ],
+ "validation": {
+  "events": [
+   {
+    "date": "2018-03-01",
+    "event": "US steel and aluminium tariffs announced",
+    "actor": "US",
+    "tone": 81,
+    "econ": 33,
+    "vt_vol": 89
+   },
+   {
+    "date": "2019-05-06",
+    "event": "US tariff increase on China (announced Sunday)",
+    "actor": "US",
+    "tone": 61,
+    "econ": 81,
+    "vt_vol": 96
+   },
+   {
+    "date": "2019-08-01",
+    "event": "US new tariffs on China announced",
+    "actor": "US",
+    "tone": 4,
+    "econ": 99,
+    "vt_vol": 88
+   },
+   {
+    "date": "2020-03-12",
+    "event": "US travel ban from Europe (announced evening before)",
+    "actor": "US",
+    "tone": 8,
+    "econ": 0,
+    "vt_vol": 100
+   },
+   {
+    "date": "2025-04-03",
+    "event": "US reciprocal tariffs (announced 2 Apr after the close)",
+    "actor": "US",
+    "tone": 43,
+    "econ": 98,
+    "vt_vol": 99
+   },
+   {
+    "date": "2025-04-09",
+    "event": "US 90-day tariff pause",
+    "actor": "US",
+    "tone": 53,
+    "econ": 94,
+    "vt_vol": 99
+   },
+   {
+    "date": "2019-08-05",
+    "event": "China lets the yuan fall below 7 per dollar",
+    "actor": "CN",
+    "tone": 18,
+    "econ": 88,
+    "vt_vol": 96
+   },
+   {
+    "date": "2024-09-24",
+    "event": "China stimulus package",
+    "actor": "CN",
+    "tone": 23,
+    "econ": 63,
+    "vt_vol": 47
+   },
+   {
+    "date": "2020-07-21",
+    "event": "EU recovery fund agreed",
+    "actor": "EU",
+    "tone": 98,
+    "econ": 36,
+    "vt_vol": 71
+   },
+   {
+    "date": "2022-02-24",
+    "event": "Russia invades Ukraine",
+    "actor": "RU",
+    "tone": 0,
+    "econ": 100,
+    "vt_vol": 99
+   }
+  ],
+  "mde": [
+   {
+    "etf": "MCHI",
+    "item": "US_neg",
+    "v": 15.3
+   },
+   {
+    "etf": "MCHI",
+    "item": "US_pos",
+    "v": 14.9
+   },
+   {
+    "etf": "MCHI",
+    "item": "EU_neg",
+    "v": 15.7
+   },
+   {
+    "etf": "MCHI",
+    "item": "EU_pos",
+    "v": 13.4
+   },
+   {
+    "etf": "MCHI",
+    "item": "CN_neg",
+    "v": 16.9
+   },
+   {
+    "etf": "MCHI",
+    "item": "CN_pos",
+    "v": 13.3
+   },
+   {
+    "etf": "MCHI",
+    "item": "RU_neg",
+    "v": 15.6
+   },
+   {
+    "etf": "MCHI",
+    "item": "RU_pos",
+    "v": 14.3
+   },
+   {
+    "etf": "SPY",
+    "item": "US_neg",
+    "v": 12.8
+   },
+   {
+    "etf": "SPY",
+    "item": "US_pos",
+    "v": 11.4
+   },
+   {
+    "etf": "SPY",
+    "item": "EU_neg",
+    "v": 10.5
+   },
+   {
+    "etf": "SPY",
+    "item": "EU_pos",
+    "v": 11.9
+   },
+   {
+    "etf": "SPY",
+    "item": "CN_neg",
+    "v": 12.8
+   },
+   {
+    "etf": "SPY",
+    "item": "CN_pos",
+    "v": 12.9
+   },
+   {
+    "etf": "SPY",
+    "item": "RU_neg",
+    "v": 11.4
+   },
+   {
+    "etf": "SPY",
+    "item": "RU_pos",
+    "v": 11.7
+   },
+   {
+    "etf": "VGK",
+    "item": "US_neg",
+    "v": 13.4
+   },
+   {
+    "etf": "VGK",
+    "item": "US_pos",
+    "v": 14.9
+   },
+   {
+    "etf": "VGK",
+    "item": "EU_neg",
+    "v": 14.9
+   },
+   {
+    "etf": "VGK",
+    "item": "EU_pos",
+    "v": 13.7
+   },
+   {
+    "etf": "VGK",
+    "item": "CN_neg",
+    "v": 14.5
+   },
+   {
+    "etf": "VGK",
+    "item": "CN_pos",
+    "v": 14.1
+   },
+   {
+    "etf": "VGK",
+    "item": "RU_neg",
+    "v": 15.6
+   },
+   {
+    "etf": "VGK",
+    "item": "RU_pos",
+    "v": 12.3
+   },
+   {
+    "etf": "VT",
+    "item": "US_neg",
+    "v": 12.7
+   },
+   {
+    "etf": "VT",
+    "item": "US_pos",
+    "v": 11.6
+   },
+   {
+    "etf": "VT",
+    "item": "EU_neg",
+    "v": 12.0
+   },
+   {
+    "etf": "VT",
+    "item": "EU_pos",
+    "v": 11.8
+   },
+   {
+    "etf": "VT",
+    "item": "CN_neg",
+    "v": 13.3
+   },
+   {
+    "etf": "VT",
+    "item": "CN_pos",
+    "v": 13.5
+   },
+   {
+    "etf": "VT",
+    "item": "RU_neg",
+    "v": 12.4
+   },
+   {
+    "etf": "VT",
+    "item": "RU_pos",
+    "v": 11.6
+   }
+  ],
+  "injection": [
+   {
+    "etf": "MCHI",
+    "v": 18.0,
+    "p": 0.001
+   },
+   {
+    "etf": "SPY",
+    "v": 13.2,
+    "p": 0.004
+   },
+   {
+    "etf": "VGK",
+    "v": 14.0,
+    "p": 0.004
+   },
+   {
+    "etf": "VT",
+    "v": 14.4,
+    "p": 0.002
+   }
+  ],
+  "placebo": {
+   "mean_hits": 1.7,
+   "share_4plus": 14.0
+  },
+  "prev_day_clear": 0,
+  "econ_har": [
+   {
+    "etf": "MCHI",
+    "actor": "US",
+    "v": 9.4,
+    "p": 0.07
+   },
+   {
+    "etf": "MCHI",
+    "actor": "EU",
+    "v": 7.9,
+    "p": 0.12
+   },
+   {
+    "etf": "MCHI",
+    "actor": "CN",
+    "v": 3.9,
+    "p": 0.484
+   },
+   {
+    "etf": "MCHI",
+    "actor": "RU",
+    "v": 3.7,
+    "p": 0.49
+   },
+   {
+    "etf": "SPY",
+    "actor": "US",
+    "v": -1.4,
+    "p": 0.754
+   },
+   {
+    "etf": "SPY",
+    "actor": "EU",
+    "v": 7.3,
+    "p": 0.077
+   },
+   {
+    "etf": "SPY",
+    "actor": "CN",
+    "v": 0.7,
+    "p": 0.858
+   },
+   {
+    "etf": "SPY",
+    "actor": "RU",
+    "v": -1.6,
+    "p": 0.69
+   },
+   {
+    "etf": "VGK",
+    "actor": "US",
+    "v": -5.9,
+    "p": 0.237
+   },
+   {
+    "etf": "VGK",
+    "actor": "EU",
+    "v": 6.1,
+    "p": 0.234
+   },
+   {
+    "etf": "VGK",
+    "actor": "CN",
+    "v": 5.4,
+    "p": 0.373
+   },
+   {
+    "etf": "VGK",
+    "actor": "RU",
+    "v": 1.5,
+    "p": 0.78
+   },
+   {
+    "etf": "VT",
+    "actor": "US",
+    "v": -2.8,
+    "p": 0.512
+   },
+   {
+    "etf": "VT",
+    "actor": "EU",
+    "v": 9.0,
+    "p": 0.048
+   },
+   {
+    "etf": "VT",
+    "actor": "CN",
+    "v": 6.2,
+    "p": 0.156
+   },
+   {
+    "etf": "VT",
+    "actor": "RU",
+    "v": -1.7,
+    "p": 0.695
+   }
+  ]
+ },
+ "not_measurable": [
+  "US"
  ]
 };
