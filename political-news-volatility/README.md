@@ -14,8 +14,22 @@ Two volatility models were used: **Model 1** (event study + GJR-GARCH-X, close-t
 2. **The effect lasts about one day.** No leadership's news keeps volatility higher over the following 1–20 days (local projections).
 3. **Confirmed: negative China news → European stocks** swing +12% (Model 2) to +22% (Model 1) more than expected. Global ETF +9% to +13%, borderline in both. A typical ±0.72% day becomes about ±0.81%.
 4. **Mixed: negative EU news** → +8% to +11% on the day in Model 2 (also without the COVID crash), nothing in Model 1. The raw +49% in Model 1 was the March 2020 crash.
-5. **Positive news, Russia and the US:** no confirmed effect.
-6. **News can't predict the swings:** in 16 out-of-sample forecast tests (2023–2026; 2 models; 1 day, 1 week, 1 month ahead), adding news never improved the forecast.
+5. **Positive news and Russia:** no confirmed effect.
+6. **US: not measurable with this data.** The US government is in the news so much every day that single announcements barely move the daily tone: the April 2025 tariffs scored the 43rd percentile, a normal day, although they were among VT's most volatile days. "No US effect" would be the wrong conclusion.
+7. **News can't predict the swings:** in 16 out-of-sample forecast tests (2023–2026; 2 models; 1 day, 1 week, 1 month ahead), adding news never improved the forecast.
+
+## How reliable is this? (validation, `scripts/10_validation.py`)
+
+| Test | Result | Meaning |
+|---|---|---|
+| Inject a +20% volatility effect on US news days | found in 4 of 4 ETFs (as +13% to +18%) | the method works, and slightly understates sizes |
+| Minimum detectable effect (80% power) | about 11–17% | smaller effects go unseen |
+| 500 placebo runs with block-shuffled news dates | 1.7 "clear" results by chance; 14% of runs as many as the real data (4) | single hits are weak; only results both models confirm count |
+| Previous-day news (announcements after the US close) | 0 clear effects | timing is not the issue |
+| Does the tone signal catch known events? | yes for Russia (Ukraine invasion, 0th pct) and the EU (recovery fund, 98th); **no** for the US tariffs of 2018 and 2025 | the US signal is diluted |
+| Targeted economic-policy signal (`sql/02_gdelt_daily_econ_policy.sql`, 31 GB scan) | catches the 2019 and 2025 tariff days (94th–99th pct) but 0 of 4 ETFs show a clear US effect | US still not measurable with daily GDELT data |
+
+**Confidence:** high that the general tone of political news doesn't predict ETF volatility and effects fade within about a day; medium for China → European stocks; low for the EU; the US is not measurable with this data.
 
 **Safe note:** political headlines can make markets a little jumpier for a day, but the effect fades quickly and doesn't change the long-term direction. For a long-term investor in a broad global ETF, the sensible reaction to political news is usually no reaction: stay diversified and stick to the plan.
 
@@ -31,8 +45,9 @@ scripts/04_garch_x.py            GJR-GARCH(1,1)-X, Student-t; likelihood-ratio t
 scripts/05_robustness.py         "fair" comparison vs. GARCH-expected volatility; excl. COVID; attention
 scripts/08_har_local_projections.py  Model 2: HAR-X (h = 1, 5, 22), out-of-sample, local projections h = 0..20
 scripts/09_stage2_diagnostics.py  extra checks not in the plan: Model 2 without COVID; EU positive drift by period
+scripts/10_validation.py         validation: injection, power, placebo, timing, known-event check, economic-policy signal
 scripts/06_build_report_data.py  dashboard/data.js (incl. rule-based "confirmed / mixed / none" verdicts)
-scripts/07_data_quality.py       16 privacy, licensing, integrity and report-text checks (runs in GitHub Actions)
+scripts/07_data_quality.py       17 privacy, licensing, integrity and report-text checks (runs in GitHub Actions)
 ```
 
 ## Model
@@ -56,6 +71,7 @@ cd scripts
 python 01_prices_quality.py && python 02_build_signals.py && python 03_event_study.py
 python 04_garch_x.py      # ≈3.5 minutes
 python 05_robustness.py && python 08_har_local_projections.py && python 09_stage2_diagnostics.py
+python 10_validation.py   # needs data/gdelt_daily_econ_policy.csv from sql/02 (≈31 GB scan)
 python 06_build_report_data.py && python 07_data_quality.py
 ```
 

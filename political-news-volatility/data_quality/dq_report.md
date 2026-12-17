@@ -1,6 +1,6 @@
 # Data quality report: political news vs. ETF volatility
 
-**14 of 16 checks pass**, 0 fail, 2 warnings.
+**15 of 17 checks pass**, 0 fail, 2 warnings.
 
 | ID | Category | Severity | Rule | Status | Failures | Detail |
 |---|---|---|---|---|---|---|
@@ -20,3 +20,4 @@
 | Q14 | Model | WARN | Likelihood-ratio statistics are not negative (optimizer converged) | PASS | 0 |  |
 | Q15 | Integrity | FAIL | All four price files passed the local price checks | PASS | 0 | VT 2512 rows, SPY 2512 rows, VGK 2512 rows, MCHI 2512 rows |
 | Q16 | Report | FAIL | Numbers written in the report text match the result files | PASS | 0 |  |
+| Q17 | Privacy | FAIL | Event descriptions use only reviewed words (no names of people or organisations) | PASS | 0 |  |

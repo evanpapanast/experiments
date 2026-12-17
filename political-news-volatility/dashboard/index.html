@@ -78,6 +78,8 @@
   .seg button { font: inherit; font-size: 13px; border:0; background:none; padding:5px 10px; cursor:pointer; color: var(--text-secondary); }
   .seg button[aria-pressed="true"] { background: var(--series-1); color:#fff; }
   #verdict td { white-space: nowrap; }
+  #valTests td, #valEvents td { font-size: 13px; vertical-align: top; }
+  #valEvents td:not(:first-child) { white-space: nowrap; }
   .pill.ok { border-color: var(--good); } .pill.mx { border-color: var(--warn); }
   .safe { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--good); background: var(--page); font-size: 14.5px; }
   details.card summary { font-size: 15px; color: var(--text-primary); }
@@ -92,7 +94,7 @@
   <header>
     <h1>Do political headlines move your ETF?</h1>
     <p>US, EU, Chinese and Russian leadership news vs. daily moves of global, US, European and Chinese equity ETFs, Dec 2016 – Dec 2026.</p>
-    <div class="meta">Two volatility models (GJR-GARCH-X, HAR-X) + local projections over 0–20 days · GDELT news events (BigQuery) · daily ETF prices · <a href="https://github.com/evanpapanast/experiments/tree/main/political-news-volatility">code, analysis plan and data checks</a></div>
+    <div class="meta">Two volatility models (GJR-GARCH-X, HAR-X) + local projections over 0–20 days + validation tests · GDELT news events (BigQuery) · daily ETF prices · <a href="https://github.com/evanpapanast/experiments/tree/main/political-news-volatility">code, analysis plan and data checks</a></div>
   </header>
 
   <div class="tiles" id="tiles" style="margin-top:22px"></div>
@@ -105,7 +107,8 @@
         <li><b>The effect lasts about one day.</b> Volatility is higher on the news day itself. No leadership's news keeps markets jumpier over the following 1–20 days.</li>
         <li><b>Negative news from China is the clearest case.</b> Both models agree that European stocks swing more: +12% to +22%. The global ETF swings +9% to +13% (borderline). A typical ±0.72% day becomes about ±0.81%.</li>
         <li><b>Negative EU news: possible, not confirmed.</b> The second model, with a cleaner volatility measure, finds +8% to +11% on the day (also without the COVID crash). The first model doesn't.</li>
-        <li><b>Positive news, Russia and the US:</b> no confirmed effect in either model.</li>
+        <li><b>Positive news and Russia:</b> no confirmed effect in either model.</li>
+        <li><b>US: not measurable with this data.</b> The US government is in the news so much every day that single announcements barely move the daily news tone. The April 2025 tariffs scored a normal day (43rd percentile), yet those were among the global ETF's most volatile days. So "no US effect" would be the wrong conclusion.</li>
         <li><b>News can't predict the swings.</b> In 16 forecast tests (2 models; 1 day, 1 week, 1 month ahead), adding news never improved the forecast.</li>
       </ul>
       <div class="safe">
@@ -142,7 +145,27 @@
       <h2>Do the two models agree?</h2>
       <p class="sub">Rule fixed before running Model 2: an effect is <b>confirmed</b> only if both models find it clearly for the same ETF.</p>
       <table id="verdict"></table>
-      <p class="note">Figures: extra volatility on the 5% most negative news days, global ETF / European ETF. ● = statistically clear.</p>
+      <p class="note">Figures: extra volatility on the 5% most negative news days, global ETF / European ETF. ● = statistically clear. US: the news signal misses its key announcements (see below), so no verdict is possible.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How reliable is this?</h2>
+    <p class="sub">Tests run after the main analysis to check the method and the data.</p>
+    <div class="grid2" style="gap:24px">
+      <div>
+        <table id="valTests"></table>
+        <div class="safe" style="border-left-color: var(--series-1)">
+          <b>Confidence.</b> <b>High:</b> the general tone of political news doesn't predict ETF volatility, and any effect fades within about a day.
+          <b>Medium:</b> negative China news goes with bigger swings in European stocks (two models agree).
+          <b>Low:</b> the EU effect. <b>Not measurable:</b> the US.
+        </div>
+      </div>
+      <div>
+        <p class="sub" style="margin-bottom:6px"><b>Does the news signal catch well-known events?</b> Percentile of that day among all days (0 = most negative / quietest, 100 = most positive / busiest).</p>
+        <table id="valEvents"></table>
+        <p class="note">"Economic activity" is a second, targeted signal: how much sanctions, embargo and economic-cooperation news the actor makes. It catches the 2019 and 2025 tariff days, but even so the US shows no clear effect: a few real announcements get diluted among about 126 busy economic-news days.</p>
+      </div>
     </div>
   </div>
 
@@ -155,7 +178,8 @@
       <li><b>Model 2:</b> HAR-X (volatility from yesterday, last week and last month, plus news) at 1 day, 1 week and 1 month ahead, with a cleaner volatility measure: overnight gap plus the day's high–low range. Local projections trace the effect over 0–20 days.</li>
       <li><b>Analysis plan:</b> the Model 2 rules were written down before running it (<a href="https://github.com/evanpapanast/experiments/blob/main/political-news-volatility/ANALYSIS_PLAN.md">ANALYSIS_PLAN.md</a>). Two extra checks were added afterwards and are labelled as such: Model 2 without the COVID crash, and the EU positive-news drift by period.</li>
       <li><b>Forecast tests:</b> fit on 2017–2022, forecast 2023–2026 with and without news.</li>
-      <li><b>Limits:</b> GDELT measures news coverage automatically and is noisy; daily data can't time a statement within the day; VWCE's EUR/USD effect isn't covered; with many tests a few "clear" results can appear by chance, which is why only results confirmed by both models count.</li>
+      <li><b>Validation:</b> fake-effect injection, minimum detectable effect, 500 random-date placebo runs, previous-day timing, a check against well-known events, and a targeted economic-policy signal (second BigQuery scan, 31 GB, free tier).</li>
+      <li><b>Limits:</b> GDELT measures news coverage automatically and is noisy, and it dilutes single announcements by very active actors (above all the US); daily data can't time a statement within the day; VWCE's EUR/USD effect isn't covered; with many tests a few "clear" results can appear by chance, which is why only results confirmed by both models count.</li>
       <li><b>Data quality:</b> automated checks (privacy, licensing, integrity, and that every number in this text matches the results) run on every change in GitHub Actions.</li>
     </ul>
   </details>
@@ -234,7 +258,8 @@ function drawLP() {
   const svg = el("svg", {width: W, height: Ht, role: "img", "aria-label": "Volatility effect over 0 to 20 days"}, host);
   for (let v = lo; v <= hi; v += step) { el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--grid)"},svg);
     el("text",{x:L-6,y:y(v)+4,"text-anchor":"end"},svg).textContent = fmt(v)+"%"; }
-  [0,5,10,15,20].forEach(h => el("text",{x:x(h),y:Ht-14,"text-anchor": h===0 ? "start" : h===20 ? "end" : "middle"},svg).textContent = h === 0 ? "news day" : `+${h} days`);
+  [0,5,10,15,20].forEach(h => el("text",{x:x(h),y:Ht-18,"text-anchor":"middle"},svg).textContent = h === 0 ? "0" : `+${h}`);
+  el("text",{x:(L+W-R)/2,y:Ht-2,"text-anchor":"middle"},svg).textContent = "trading days after the news day";
   el("line",{x1:L,x2:W-R,y1:y(0),y2:y(0),stroke:"var(--axis)","stroke-width":1.5},svg);
   const c = n === "negative" ? "var(--series-2)" : "var(--series-1)";
   el("path",{d: "M" + pts.map(p => `${x(p.h)},${y(p.hi)}`).join("L") + "L" + pts.slice().reverse().map(p => `${x(p.h)},${y(p.lo)}`).join("L") + "Z", fill:c, opacity:0.15},svg);
@@ -250,11 +275,28 @@ function drawLP() {
 
 // verdict table
 const V = (a, n) => D.verdicts.find(v => v.actor===a && v.news===n);
-const pill = v => v.verdict === "confirmed" ? `<span class="pill ok">Confirmed (${v.confirmed_etfs.join(", ")})</span>`
+const NM = new Set(D.not_measurable || []);
+const pill = v => NM.has(v.actor) ? `<span class="pill">Not measurable</span>` : v.verdict === "confirmed" ? `<span class="pill ok">Confirmed (${v.confirmed_etfs.join(", ")})</span>`
   : v.verdict === "mixed" ? `<span class="pill mx">Mixed</span>` : `<span class="pill">None</span>`;
 document.getElementById("verdict").innerHTML = "<tr><th>Leadership</th><th>Model 1</th><th>Model 2</th><th>Negative news</th><th>Positive news</th></tr>" +
   ORDER.map(a => { const f = (F) => ["VT","VGK"].map(t => { const r = F(a,t,"negative"); return fmt(r.v)+"%"+sig(r); }).join(" / ");
     return `<tr><td><b>${A[a]}</b></td><td>${f(M1)}</td><td>${f(M2)}</td><td>${pill(V(a,"negative"))}</td><td>${pill(V(a,"positive"))}</td></tr>`; }).join("");
+
+// validation tables
+const VA = D.validation, inj = VA.injection, mdeV = VA.mde.map(x => x.v);
+const rngI = `${fmt(Math.min(...inj.map(x=>x.v)))} to ${fmt(Math.max(...inj.map(x=>x.v)))}%`;
+const usEcon = VA.econ_har.filter(x => x.actor === "US");
+document.getElementById("valTests").innerHTML = "<tr><th>Test</th><th>Result</th><th>What it means</th></tr>" + [
+  ["Can the method find a real effect?", `Added +20% to US news days: found in ${inj.filter(x=>x.p<.05).length} of 4 ETFs (as ${rngI})`, "Works; slightly understates sizes"],
+  ["Smallest effect it can see", `about ${Math.round(Math.min(...mdeV))}–${Math.round(Math.max(...mdeV))}%`, "Smaller effects go unseen"],
+  ["Random news dates (500 runs)", `${VA.placebo.mean_hits} "clear" results by chance; ${VA.placebo.share_4plus}% of runs as many as the real data`, "Single hits are weak; trust only results both models confirm"],
+  ["Announcements after the US close", `${VA.prev_day_clear} clear effects with the previous day's news`, "Timing isn't the issue"],
+  ["Targeted US economic-policy signal", `${usEcon.filter(x=>x.p<.05).length} of 4 ETFs clear`, "US effect still not measurable"],
+].map(r => `<tr><td style="text-align:left">${r[0]}</td><td style="text-align:left">${r[1]}</td><td style="text-align:left;color:var(--text-secondary)">${r[2]}</td></tr>`).join("");
+const mark = (v, good) => `${v}${good ? " ✓" : " ✗"}`;
+document.getElementById("valEvents").innerHTML = "<tr><th>Event</th><th>Tone</th><th>Economic activity</th><th>Global ETF volatility</th></tr>" +
+  VA.events.map(e => { const tonePass = e.tone <= 10 || e.tone >= 90, econPass = e.econ >= 90;
+    return `<tr><td style="white-space:normal">${e.event} <span style="color:var(--text-muted)">(${e.date})</span></td><td>${mark(e.tone, tonePass)}</td><td>${mark(e.econ, econPass)}</td><td>${e.vt_vol}</td></tr>`; }).join("");
 
 [sel].forEach(s => s.addEventListener("change", draw)); [lpEtf, lpNews].forEach(s => s.addEventListener("change", drawLP));
 addEventListener("resize", () => { draw(); drawLP(); }); draw(); drawLP();

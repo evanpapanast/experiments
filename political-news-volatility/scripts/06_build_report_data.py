@@ -57,6 +57,19 @@ for a in ["US", "EU", "CN", "RU"]:
         verdicts.append({"actor": a, "news": n, "verdict": "confirmed" if both else "mixed" if one else "none",
                          "confirmed_etfs": both, "mixed_etfs": one})
 data["verdicts"] = verdicts
+# ---- validation (scripts/10_validation.py) ----
+va = pd.read_csv(D / "validation.csv")
+sc = va[va.test == "signal check"].set_index("item"); ec = va[va.test == "econ signal check"].set_index("item")
+data["validation"] = {
+  "events": [{"date": x.date, "event": i, "actor": x.actor, "tone": int(x.value), "econ": int(ec.loc[i, "value"]), "vt_vol": int(x.value3)}
+             for i, x in sc.iterrows()],
+  "mde": [{"etf": x.etf, "item": x["item"], "v": r(x.value)} for _, x in va[va.test == "minimum detectable effect"].iterrows()],
+  "injection": [{"etf": x.etf, "v": r(x.value), "p": r(x.value2, 3)} for _, x in va[va.test.str.startswith("injected")].iterrows()],
+  "placebo": {"mean_hits": r(va[va.test == "placebo"].value.iloc[0], 1), "share_4plus": r(va[va.test == "placebo"].value2.iloc[0] * 100, 0)},
+  "prev_day_clear": int((va[va.test == "previous-day news"].value2 < .05).sum()),
+  "econ_har": [{"etf": x.etf, "actor": x.actor, "v": r(x.value), "p": r(x.value2, 3)} for _, x in va[va.test == "econ activity HAR-X h=1"].iterrows()],
+}
+data["not_measurable"] = ["US"]
 (ROOT / "dashboard/data.js").write_text("window.REPORT_DATA = " + json.dumps(data, indent=1) + ";\n")
 print(json.dumps({k: data[k] for k in ["typical_move", "oos"]}, indent=1))
 print([d for d in data["raw_vs_adjusted"] if d["etf"] == "VT"])

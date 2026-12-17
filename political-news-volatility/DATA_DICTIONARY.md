@@ -15,5 +15,7 @@
 | `data/har_x_out_of_sample.csv` | ETF × horizon | `mse_no_news`, `mse_with_news` 2023–2026 squared errors of log volatility · `improvement_pct` (negative = worse with news) · `dm_stat`, `p` |
 | `data/local_projections.csv` | ETF × outcome × horizon × actor × news sign | `outcome` volatility (effect in %) or cumulative_return (effect in pp) · `h` 0–20 days · `effect`, `ci_low`, `ci_high`, `p` |
 | `data/stage2_diagnostics.csv` | check × ETF × actor × sample | extra checks not in the analysis plan: HAR-X without COVID (`value` in %), EU positive-news 15-day return gap by period (`value` in pp) |
+| `data/gdelt_daily_econ_policy.csv` | calendar day × actor | `econ_conflict_mentions` mentions of sanctions, embargoes, economic threats (CAMEO 1312, 163, 1211, 1621) · `econ_coop_mentions` economic cooperation (061, 0311) · `all_mentions` |
+| `data/validation.csv` | test × item × ETF | `test` signal check, minimum detectable effect, injection, placebo, previous-day news, econ signal check, econ activity HAR-X · `value`, `value2`, `value3` as described in `note` |
 
 Actor codes: `US` = GDELT `USAGOV`, `CN` = `CHNGOV`, `RU` = `RUSGOV`, `EU` = known group `EEC` (European Union institutions).

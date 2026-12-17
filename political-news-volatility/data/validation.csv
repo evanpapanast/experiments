@@ -1,0 +1,106 @@
+test,item,actor,etf,date,value,value2,value3,note
+signal check,US steel and aluminium tariffs announced,US,VT,2018-03-01,81.0,34.0,89.0,tone percentile / attention percentile / VT volatility percentile
+signal check,US tariff increase on China (announced Sunday),US,VT,2019-05-06,61.0,92.0,96.0,tone percentile / attention percentile / VT volatility percentile
+signal check,US new tariffs on China announced,US,VT,2019-08-01,4.0,75.0,88.0,tone percentile / attention percentile / VT volatility percentile
+signal check,US travel ban from Europe (announced evening before),US,VT,2020-03-12,8.0,72.0,100.0,tone percentile / attention percentile / VT volatility percentile
+signal check,US reciprocal tariffs (announced 2 Apr after the close),US,VT,2025-04-03,43.0,63.0,99.0,tone percentile / attention percentile / VT volatility percentile
+signal check,US 90-day tariff pause,US,VT,2025-04-09,53.0,50.0,99.0,tone percentile / attention percentile / VT volatility percentile
+signal check,China lets the yuan fall below 7 per dollar,CN,VT,2019-08-05,18.0,60.0,96.0,tone percentile / attention percentile / VT volatility percentile
+signal check,China stimulus package,CN,VT,2024-09-24,23.0,33.0,47.0,tone percentile / attention percentile / VT volatility percentile
+signal check,EU recovery fund agreed,EU,VT,2020-07-21,98.0,57.0,71.0,tone percentile / attention percentile / VT volatility percentile
+signal check,Russia invades Ukraine,RU,VT,2022-02-24,0.0,100.0,99.0,tone percentile / attention percentile / VT volatility percentile
+minimum detectable effect,US_neg,US,MCHI,,15.253465649226916,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,US_pos,US,MCHI,,14.916138476418439,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_neg,EU,MCHI,,15.714857141512528,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_pos,EU,MCHI,,13.419036717800692,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_neg,CN,MCHI,,16.89306788302465,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_pos,CN,MCHI,,13.344622638365644,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_neg,RU,MCHI,,15.571706575127076,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_pos,RU,MCHI,,14.347468443258382,,,% extra volatility the model detects 8 times out of 10
+injected +20% on US negative days,US_neg,US,MCHI,,18.015915076112442,0.0011342524187893082,,recovered effect % / p
+previous-day news,US_neg,US,MCHI,,-2.656932818060087,0.558047703905605,,% / p
+previous-day news,US_pos,US,MCHI,,2.0649256990752374,0.7031505400866893,,% / p
+previous-day news,EU_neg,EU,MCHI,,5.811899493273898,0.25531768530576415,,% / p
+previous-day news,EU_pos,EU,MCHI,,4.097996236199153,0.4373114977265029,,% / p
+previous-day news,CN_neg,CN,MCHI,,4.289123570189579,0.4601947854027406,,% / p
+previous-day news,CN_pos,CN,MCHI,,-2.8317067770619153,0.5396823167851185,,% / p
+previous-day news,RU_neg,RU,MCHI,,-4.591849916044177,0.4115705015165996,,% / p
+previous-day news,RU_pos,RU,MCHI,,1.6204971434263804,0.7514295877454028,,% / p
+minimum detectable effect,US_neg,US,SPY,,12.797558673677845,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,US_pos,US,SPY,,11.442887723456096,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_neg,EU,SPY,,10.480634842856439,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_pos,EU,SPY,,11.939201437672375,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_neg,CN,SPY,,12.8328439029457,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_pos,CN,SPY,,12.883866235348695,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_neg,RU,SPY,,11.35430548670444,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_pos,RU,SPY,,11.744430685064389,,,% extra volatility the model detects 8 times out of 10
+injected +20% on US negative days,US_neg,US,SPY,,13.242462903870589,0.0038820367661609703,,recovered effect % / p
+previous-day news,US_neg,US,SPY,,2.8431433272064766,0.4112326612264924,,% / p
+previous-day news,US_pos,US,SPY,,-2.119598645792209,0.5675028447033155,,% / p
+previous-day news,EU_neg,EU,SPY,,1.8275031980939938,0.6495229804584646,,% / p
+previous-day news,EU_pos,EU,SPY,,-0.19140969231140614,0.9614142719119855,,% / p
+previous-day news,CN_neg,CN,SPY,,3.0737489192184553,0.4055129206318523,,% / p
+previous-day news,CN_pos,CN,SPY,,5.117542753490634,0.19356181210363144,,% / p
+previous-day news,RU_neg,RU,SPY,,0.4958085281993707,0.8904867792011413,,% / p
+previous-day news,RU_pos,RU,SPY,,6.051054382703369,0.14033404377239347,,% / p
+minimum detectable effect,US_neg,US,VGK,,13.401467265256684,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,US_pos,US,VGK,,14.904320099260616,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_neg,EU,VGK,,14.894066059894918,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_pos,EU,VGK,,13.727781646134908,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_neg,CN,VGK,,14.493107108126612,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_pos,CN,VGK,,14.083850021306032,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_neg,RU,VGK,,15.60703364064089,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_pos,RU,VGK,,12.27792663240801,,,% extra volatility the model detects 8 times out of 10
+injected +20% on US negative days,US_neg,US,VGK,,13.987712498732762,0.0038183583508021378,,recovered effect % / p
+previous-day news,US_neg,US,VGK,,6.975338761902239,0.12347586359033844,,% / p
+previous-day news,US_pos,US,VGK,,4.879072795793626,0.31098831287521367,,% / p
+previous-day news,EU_neg,EU,VGK,,1.2634034100801772,0.7886206756619085,,% / p
+previous-day news,EU_pos,EU,VGK,,1.3657101667962968,0.7636638815382626,,% / p
+previous-day news,CN_neg,CN,VGK,,3.0342420541584536,0.5375707427169897,,% / p
+previous-day news,CN_pos,CN,VGK,,2.0927291875720178,0.5944253991188013,,% / p
+previous-day news,RU_neg,RU,VGK,,-6.12100529749342,0.15870389309252486,,% / p
+previous-day news,RU_pos,RU,VGK,,6.95443622303531,0.1344646565061482,,% / p
+minimum detectable effect,US_neg,US,VT,,12.676585844223398,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,US_pos,US,VT,,11.628971262412291,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_neg,EU,VT,,12.034043838365594,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,EU_pos,EU,VT,,11.80571461628006,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_neg,CN,VT,,13.328486122122385,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,CN_pos,CN,VT,,13.500694507753398,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_neg,RU,VT,,12.377412666967146,,,% extra volatility the model detects 8 times out of 10
+minimum detectable effect,RU_pos,RU,VT,,11.628590580642406,,,% extra volatility the model detects 8 times out of 10
+injected +20% on US negative days,US_neg,US,VT,,14.433800681775356,0.0016270094579262735,,recovered effect % / p
+previous-day news,US_neg,US,VT,,4.142810035481315,0.2574624805401161,,% / p
+previous-day news,US_pos,US,VT,,0.7957568044040464,0.8419118576010124,,% / p
+previous-day news,EU_neg,EU,VT,,1.4579349198472036,0.7206034903458107,,% / p
+previous-day news,EU_pos,EU,VT,,-1.2885791310522254,0.7513324685006965,,% / p
+previous-day news,CN_neg,CN,VT,,2.9473002132881954,0.43876205012581304,,% / p
+previous-day news,CN_pos,CN,VT,,2.514448082897913,0.5272489841030326,,% / p
+previous-day news,RU_neg,RU,VT,,-3.0790450840957106,0.40475702049795026,,% / p
+previous-day news,RU_pos,RU,VT,,5.421080801869338,0.19947739242253182,,% / p
+placebo,clear results per run out of 32 (random news dates),,,,1.716,0.14,,mean false 'clear' results / share of runs with 4+ (as many as the real data)
+econ signal check,US steel and aluminium tariffs announced,US,VT,2018-03-01,33.0,,,economic-policy activity percentile
+econ signal check,US tariff increase on China (announced Sunday),US,VT,2019-05-06,81.0,,,economic-policy activity percentile
+econ signal check,US new tariffs on China announced,US,VT,2019-08-01,99.0,,,economic-policy activity percentile
+econ signal check,US travel ban from Europe (announced evening before),US,VT,2020-03-12,0.0,,,economic-policy activity percentile
+econ signal check,US reciprocal tariffs (announced 2 Apr after the close),US,VT,2025-04-03,98.0,,,economic-policy activity percentile
+econ signal check,US 90-day tariff pause,US,VT,2025-04-09,94.0,,,economic-policy activity percentile
+econ signal check,China lets the yuan fall below 7 per dollar,CN,VT,2019-08-05,88.0,,,economic-policy activity percentile
+econ signal check,China stimulus package,CN,VT,2024-09-24,63.0,,,economic-policy activity percentile
+econ signal check,EU recovery fund agreed,EU,VT,2020-07-21,36.0,,,economic-policy activity percentile
+econ signal check,Russia invades Ukraine,RU,VT,2022-02-24,100.0,,,economic-policy activity percentile
+econ activity HAR-X h=1,US_econ,US,MCHI,,9.441795367630611,0.07048765753388207,,% / p
+econ activity HAR-X h=1,EU_econ,EU,MCHI,,7.877944952967875,0.11955030231088738,,% / p
+econ activity HAR-X h=1,CN_econ,CN,MCHI,,3.933547518239955,0.4839353518987364,,% / p
+econ activity HAR-X h=1,RU_econ,RU,MCHI,,3.74118773872536,0.48958290432935236,,% / p
+econ activity HAR-X h=1,US_econ,US,SPY,,-1.356351395756361,0.7539310737850843,,% / p
+econ activity HAR-X h=1,EU_econ,EU,SPY,,7.254060549357044,0.07702535123492445,,% / p
+econ activity HAR-X h=1,CN_econ,CN,SPY,,0.7289647809026079,0.8576771690174749,,% / p
+econ activity HAR-X h=1,RU_econ,RU,SPY,,-1.6286748997448863,0.6904556022505709,,% / p
+econ activity HAR-X h=1,US_econ,US,VGK,,-5.8929340984961165,0.23676146420760902,,% / p
+econ activity HAR-X h=1,EU_econ,EU,VGK,,6.14432383210235,0.23445794095212147,,% / p
+econ activity HAR-X h=1,CN_econ,CN,VGK,,5.363059494635403,0.3733800353535317,,% / p
+econ activity HAR-X h=1,RU_econ,RU,VGK,,1.5250593753233899,0.7801553228457888,,% / p
+econ activity HAR-X h=1,US_econ,US,VT,,-2.8305741308900956,0.5117320497405411,,% / p
+econ activity HAR-X h=1,EU_econ,EU,VT,,8.964998823152026,0.04819520093387264,,% / p
+econ activity HAR-X h=1,CN_econ,CN,VT,,6.188820276908724,0.156388507585415,,% / p
+econ activity HAR-X h=1,RU_econ,RU,VT,,-1.725128801767406,0.6945894181769671,,% / p
